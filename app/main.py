@@ -10,10 +10,10 @@ import logging
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title="GraphRAG Milvus+Neo4j+Gemini")
+app = FastAPI(title="GraphRAG base on Milvus(vector store), Neo4j (graph store) and Gemini (embedding and chat)")
 
-milvus_connect(settings.MILVUS_URI, settings.MILVUS_TOKEN)
-COL = ensure_collection(settings.MILVUS_COLLECTION, settings.EMBED_DIM)
+milvus_connect(settings.MILVUS_URI, settings.MILVUS_TOKEN, settings.MILVUS_DB)
+COL = ensure_collection(settings.MILVUS_COLLECTION, settings.EMBED_DIM, settings.MILVUS_DB)
 GRAPH = GraphStore(settings.NEO4J_URI, settings.NEO4J_USER, settings.NEO4J_PASS, settings.NEO4J_DATABASE)
 
 @app.get("/health")

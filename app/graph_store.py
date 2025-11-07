@@ -1,6 +1,7 @@
 from neo4j import GraphDatabase
 from typing import List
 from app.logger import get_logger
+from app.config import settings
 
 log = get_logger(__name__)
 
@@ -67,3 +68,23 @@ class GraphStore:
             res = s.run(q, {"names": names, "limit": limit})
             vals = res.values()
         return [{"labels": labels, "props": dict(node)} for labels, node in vals]
+    
+    def upsert_labeled_node(self, node_id: str, label: str, props: dict | None = None):
+        props = props or {}
+        q = f"""
+        MERGE (n:{settings.BASE_ENTITY_LABEL}:{label} {{id:$id}})
+        SET n += $props
+        """
+        self._run(q, {"id": node_id, "props": props})
+
+    def link_nodes_typed(self, src_id: str, src_label: str, rel_type: str, tgt_id: str, tgt_label: str, props: dict | None = None):
+        props = props or {}
+        if rel_type not in settings.REL_TYPES:
+            rel_type = "RELATED"
+        q = f"""
+        MATCH (s:{settings.BASE_ENTITY_LABEL}:{src_label} {{id:$sid}})
+        MATCH (t:{settings.BASE_ENTITY_LABEL}:{tgt_label} {{id:$tid}})
+        MERGE (s)-[r:{rel_type}]->(t)
+        SET r += $props
+        """
+        self._run(q, {"sid": src_id, "tid": tgt_id, "props": props})

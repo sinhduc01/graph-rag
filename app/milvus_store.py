@@ -2,11 +2,15 @@ from pymilvus import connections, FieldSchema, CollectionSchema, DataType, Colle
 from typing import List, Dict, Any
 
 
-def connect(uri: str, token: str | None = None):
-    connections.connect("default", uri=uri, token=token)
+def connect(uri: str, token: str | None = None, db: str = "default"):
+    try:
+        connections.disconnect("default")
+    except:
+        pass
+    connections.connect("default", uri=uri, token=token, db_name=db)
 
 
-def ensure_collection(name: str, dim: int) -> Collection:
+def ensure_collection(name: str, dim: int, db: str) -> Collection:
     if utility.has_collection(name):
         col = Collection(name)
         col.load()
